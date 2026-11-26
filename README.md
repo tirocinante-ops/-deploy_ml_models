@@ -132,6 +132,9 @@ Before exposing this to real users, consider adding:
 - **HTTPS / TLS** — encrypt traffic in production
 - **Secrets management** — never commit API keys or credentials
 
+## Article
+link : [https://rihab-feki.medium.com/deploying-machine-learning-models-with-streamlit-fastapi-and-docker-bb16bbf8eb91](https://rihab-feki.medium.com/deploying-machine-learning-models-with-streamlit-fastapi-and-docker-bb16bbf8eb91) 
+
 ## License
 
 [Insert your license here]
