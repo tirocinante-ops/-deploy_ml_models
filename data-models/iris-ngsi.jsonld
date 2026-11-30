@@ -1,0 +1,15 @@
+{
+    "@context": {
+        "type": "@type",
+        "id": "@id",
+        "ngsi-ld": "https://uri.etsi.org/ngsi-ld/",
+        "fiware": "https://uri.fiware.org/ns/data-models#",
+        "schema": "https://schema.org/",
+        "sepal_length": "fiware:sepal_length",
+        "sepal_width": "fiware:sepal_width",
+        "petal_length": "fiware:petal_length",
+        "petal_width": "fiware:petal_width",
+        "species": "fiware:species",
+        "IrisMetrics": "fiware:IrisMetrics"
+    }
+}

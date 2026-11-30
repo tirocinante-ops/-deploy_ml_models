@@ -13,7 +13,7 @@ from visualisation.visualisation import plot, plot_notmissing, show_plot
 
 #***************************** Start HTML configuration *****************************
 
-st.set_page_config(page_title ="AI service App",initial_sidebar_state="expanded", layout="wide", page_icon="💦")
+st.set_page_config(page_title ="AI service App",initial_sidebar_state="expanded", layout="wide", page_icon="🌸")
   
 # change the color of button widget
 Color = st.get_option("theme.secondaryBackgroundColor")
@@ -27,10 +27,15 @@ st.markdown(s, unsafe_allow_html=True)
 #************************* End HTML configuration ***************************
 
 def main():
+	# Inizializzazione sicura delle variabili di sessione per evitare AttributeError
+	if 'file_upload' not in st.session_state:
+		st.session_state.file_upload = None
+	if 'load_csv' not in st.session_state:
+		st.session_state.load_csv = None
 	
-	st.title("AI service for water quality assessment powered by FIWARE ")
-	st.header("Water potability prediction 💦 ")
-	st.write("This application enables to classify the potability of water based on the water composition and water quality metrics")
+	st.title("AI service for Iris flower classification powered by FIWARE")
+	st.header("Iris species prediction 🌸")
+	st.write("This application enables to classify the species of Iris flowers based on their sepal and petal measurements")
 	
 	activities = ["About this AI application","Data upload and visualisation","Data preprocessing","Modeling", "Prediction"]
 	st.sidebar.title("Navigation")
@@ -51,13 +56,14 @@ def main():
 	if choices == 'About this AI application':
 
 		image_path = Path(__file__).resolve().parent.parent / "storage" / "img2.jpg"
-		st.image(str(image_path))
+		if image_path.exists():
+			st.image(str(image_path))
 		st.header("Context")
-		st.write("Access to safe drinking-water is essential to health, a basic human right and a component of effective policy for health protection. This is important as a health and development issue at a national, regional and local level.")
+		st.write("The Iris flower dataset is a classic multivariate dataset introduced by British statistician and biologist Ronald Fisher. It serves as a benchmark for machine learning classification algorithms.")
 		st.header("About this application")
-		st.write("This application will explore the different features related to water potability, Modeling, and predicting water potability. It presents an in-depth analysis of what separates potable water from non-potable using statistics, bayesian inference, and other machine learning approaches.")
+		st.write("This application explores features related to Iris flower morphology, modeling, and species prediction using machine learning approaches.")
 
-#********************** End About this AI application *********************************
+#********************** End About this AI application *****************----------------
 
 
 #********************** Start Data upload and visualisation ***************************  
@@ -66,30 +72,25 @@ def main():
 
 		st.subheader('1. Data loading 🏋️')
 
-		st.write("Import your water potability CSV dataset")
-		with st.expander("Water potability metrics dataset information"):
-			st.write("This dataset contains water quality metrics for 3276 different water bodies. The target is to classify water Potability based on the 9 attributes ")
+		st.write("Import your Iris CSV dataset")
+		with st.expander("Iris dataset information"):
+			st.write("This dataset contains measurements for Iris flowers. The target is to classify the species based on 4 main attributes (sepal length, sepal width, petal length, petal width).")
 
 		
 		file = file_upload()
-		st.session_state.file_upload = file
-		if st.session_state.file_upload:
-			file = st.session_state.file_upload
-		else: 
+		if file is not None:
 			st.session_state.file_upload = file
 
-		if file:
-			if 'load_csv' in st.session_state:
+		if st.session_state.file_upload is not None:
+			file = st.session_state.file_upload
+			if st.session_state.load_csv is not None:
 				df = st.session_state.load_csv
-				st.write(file.name + " " +  "is loaded") 
-
+				st.write(file.name + " is loaded") 
 			else:
 				df = load_csv(file)
 				st.session_state.load_csv = df
-			
 
-		# Dataframe columns and types	
-		if file:
+			# Dataframe columns and types	
 			st.write("Columns and their types:")
 			df_col = column_types(df)
 			st.write(df_col)
@@ -99,24 +100,22 @@ def main():
 			if st.checkbox("Show dataset"):
 				st.dataframe(df)
 
-		st.subheader('2. Data visualisation 👀')
-		st.text("Data visualisation")
+			st.subheader('2. Data visualisation 👀')
+			st.text("Data visualisation")
 
-		plot_types = ("Kernel Density Estimate","Bar")
-		
-		# User choose type
-		chart_type = st.selectbox("Choose your chart type", plot_types)
+			plot_types = ("Kernel Density Estimate","Bar")
+			
+			# User choose type
+			chart_type = st.selectbox("Choose your chart type", plot_types)
 
-		with st.container():
-			st.subheader(f"Showing:  {chart_type}")
-			if chart_type == "Kernel Density Estimate":
-				st.write("A kernel density estimate (KDE) plot is a method for visualizing the distribution of the water metrics in the dataset.")
-			else: 
-				st.write("Distribution of potability target class")
+			with st.container():
+				st.subheader(f"Showing:  {chart_type}")
+				if chart_type == "Kernel Density Estimate":
+					st.write("A kernel density estimate (KDE) plot is a method for visualizing the distribution of the Iris features in the dataset.")
+				else: 
+					st.write("Distribution of Iris species target class")
 
-
-		if file:
-			show_plot(df,chart_type)
+			show_plot(df, chart_type)
 				
 #********************** End Data upload and visualisation ***************************  
 
@@ -125,11 +124,11 @@ def main():
 
 	if choices == 'Data preprocessing':
 		st.header("Data preprocessing")
-		st.subheader("1. Handeling missing values")
+		st.subheader("1. Handling missing values")
 		with st.expander("Impact of missing values on ML algorithms"):
-			st.write("Training a model with a dataset that has a lot of missing values can drastically impact the machine learning model's quality. There are multiple ways to deal with missing values and they depend on the data and its quality (e.g deleting rows/column with missing values, imputing, etc...)")
-		#the dataframe saved from page 1 in the session state is called now in page 2
-		if st.session_state.file_upload:
+			st.write("Training a model with a dataset that has missing values can impact quality. We handle missing values through imputation or filtering.")
+		
+		if st.session_state.get('file_upload') is not None and st.session_state.get('load_csv') is not None:
 			file = st.session_state.file_upload
 			df = st.session_state.load_csv
 			if 'plot' in st.session_state:
@@ -200,7 +199,7 @@ def main():
 		with col1:
 			st.subheader("1. Classifier algorithm")
 
-			st.selectbox("Select classification algorithm", options=["RandomForestClassifer"])
+			st.selectbox("Select classification algorithm", options=["RandomForestClassifier"])
 
 			st.info("Link to scikit-learn official documentation about the chosen model [here](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestClassifier.html)")
 
@@ -228,7 +227,7 @@ def main():
 
 			st.write("Training duration")
 
-			st.warning("Traning took =  " + str(duration) + " seconds")
+			st.warning("Training took =  " + str(duration) + " seconds")
 
 		Column1, Column2 = st.columns((1, 1))
 
@@ -245,7 +244,7 @@ def main():
 	if choices == 'Prediction':
 		st.header("Real-time prediction")
 
-		default_id="urn:ngsi-ld:WaterPotabilityMetrics:<id>"
+		default_id="urn:ngsi-ld:IrisMetrics:<id>"
 
 		st.write("Please provide the id of your request to the Context Broker")
 		
@@ -255,11 +254,11 @@ def main():
 		url_entities="http://backend.docker:8000/get_entities/" + id
 			
 		if 'get_attributes' in st.session_state:
-			st.button(label='Get actual water metrics parameters')
+			st.button(label='Get actual Iris flower parameters')
 			att=st.session_state.get_attributes
 			att=get_attributes(url_entities)
 
-		elif st.button(label='Get actual water metrics parameters'):
+		elif st.button(label='Get actual Iris flower parameters'):
 			att=get_attributes(url_entities)
 			st.session_state.get_attributes = att
 
@@ -281,24 +280,17 @@ def main():
 			st.button(label='Predict')
 			response = predict(result)
 			notify_pred(id , response[1:-1])
-			if "Not Potable" in response:
-				st.error(response[1:-1])
-			else:
-				st.success(response[1:-1])
+			st.success(response[1:-1])
 			if st.button("Notify prediction"):
 				notify_pred(id , response[1:-1])
 		elif st.button(label='Predict'):
 			response = predict(result)
 			notify_pred(id , response[1:-1])
 			st.session_state.predict = response
-			if "Not Potable" in response:
-				st.error(response[1:-1])
-			else:
-				st.success(response[1:-1])
+			st.success(response[1:-1])
 			if st.button("Notify prediction"):
 				notify_pred(id , response[1:-1])
 
 
-		
 if __name__ == '__main__':
 	main()

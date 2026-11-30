@@ -13,7 +13,6 @@ def load_csv(ds):
 # CSV File uploader
 def file_upload():
 	FILE_TYPES = ["CSV"]
-	#FILE_TYPES = ["CSV", "py", "png", "jpg"]
 	file = st.file_uploader("Upload file", type=FILE_TYPES)
 	show_file = st.empty()
 	if not file:
@@ -28,10 +27,10 @@ def column_types(df):
 
 	return df_types.astype(str) 
 
-def save_dataset(df,file):
+def save_dataset(df, file):
 	new_df = deal_with_missing_values(df)
-	# save dataset after preprocessing for training 
+	# save dataset after preprocessing for training inside storage folder
 	name = file.name
-	new_df.to_csv("/storage/preprocessed_" + name )
+	new_df.to_csv("storage/preprocessed_" + name, index=False)
 
-	return df
+	return new_df
