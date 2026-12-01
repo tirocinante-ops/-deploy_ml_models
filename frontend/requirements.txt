@@ -2,7 +2,7 @@ streamlit==1.9.0
 requests
 protobuf<=3.20.3
 altair<5
-pandas==1.5.3
+pandas==2.0.3
 numpy==1.24.3
 matplotlib==3.4.2
 seaborn==0.11.1
