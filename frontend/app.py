@@ -284,6 +284,7 @@ def main():
 				st.button(label='Predict')
 				response = predict(result)
 				notify_pred(id , response[1:-1])
+				# Display prediction as a clear user-friendly label
 				st.success(response[1:-1])
 				if st.button("Notify prediction"):
 					notify_pred(id , response[1:-1])
