@@ -17,7 +17,7 @@ class IrisMetrics(BaseModel):
 	petal_width : float = Field(..., ge=0.0, le=20.0)
 
 
-# Loading the trained model
+# Caricamento del modello addestrato
 with open("./finalized_model.pkl", "rb") as f:
     loaded_model = pickle.load(f)
 
