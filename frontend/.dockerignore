@@ -1,0 +1,15 @@
+# Ambienti virtuali
+venv/
+.venv/
+ENV/
+env/
+
+# Cache di Python e file compilati
+__pycache__/
+*.py*
+*.pyo
+*.pyd
+
+# File temporanei o di log
+*.log
+.DS_Store
