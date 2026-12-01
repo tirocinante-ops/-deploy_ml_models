@@ -248,7 +248,7 @@ def main():
 
 		st.write("Please provide the id of your request to the Context Broker")
 		
-		# Get ID from user function
+		# Ottieni l'ID dalla funzione user
 		id = user_input(default_id)
 
 		url_entities="http://backend.docker:8000/get_entities/" + id
