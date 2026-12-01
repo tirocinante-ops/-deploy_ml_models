@@ -54,9 +54,18 @@ def main():
 
 	if choices == 'About this AI application':
 
-		image_path = Path(__file__).resolve().parent.parent / "storage" / "img2.jpg"
-		if image_path.exists():
+		# Ricerca robusta del percorso dell'immagine (funziona sia in locale che su Streamlit Cloud)
+		base_dir = Path(__file__).resolve().parent
+		possible_paths = [
+			base_dir.parent / "storage" / "img2.jpg",
+			base_dir / "storage" / "img2.jpg",
+			Path("storage/img2.jpg")
+		]
+		
+		image_path = next((p for p in possible_paths if p.exists()), None)
+		if image_path:
 			st.image(str(image_path))
+
 		st.header("Context")
 		st.write("The Iris flower dataset is a classic multivariate dataset introduced by British statistician and biologist Ronald Fisher. It serves as a benchmark for machine learning classification algorithms.")
 		st.header("About this application")
@@ -204,7 +213,6 @@ def main():
 			st.subheader("3. Model parameters")
 			if st.button("Train"):
 				try:
-					# Usiamo il nome del servizio "backend" anziché localhost perché ogni container ha un network isolato
 					res = requests.post("http://backend:8000/train", json={"train_size": train_size, "test_size": test_size})
 					if res.status_code == 200:
 						data = res.json()
