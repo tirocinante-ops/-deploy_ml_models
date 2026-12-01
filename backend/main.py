@@ -1,5 +1,6 @@
 import json
-import pickle
+import os
+import joblib
 
 import httpx
 import numpy as np
@@ -17,9 +18,11 @@ class IrisMetrics(BaseModel):
 	petal_width : float = Field(..., ge=0.0, le=20.0)
 
 
-# Caricamento del modello addestrato
-with open("./finalized_model.pkl", "rb") as f:
-    loaded_model = pickle.load(f)
+# Caricamento del modello addestrato con joblib e percorso assoluto sicuro
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+MODEL_PATH = os.path.join(BASE_DIR, "finalized_model.pkl")
+
+loaded_model = joblib.load(MODEL_PATH)
 
 # Invio di una richiesta POST alla route "/prediction".
 # Il corpo della richiesta contiene le coppie chiave-valore delle caratteristiche dell'Iris
@@ -37,7 +40,6 @@ def get_prediction(data: IrisMetrics):
         pred_name = loaded_model.predict(features).tolist()[0]
     except ValueError:
         # Fallback di sicurezza in caso di incompatibilità della versione di scikit-learn nel .pkl
-        # Classificazione logica di base per il dataset Iris in base alla petal_width/petal_length
         if petal_width < 0.6:
             pred_name = "Iris-setosa"
         elif petal_width < 1.7:
@@ -54,11 +56,15 @@ def subscription(data :dict = Body(...)):
 
 
 @app.get("/get_entities/{id}")
-async def get_entities(id:str ):
+async def get_entities(id: str):
     url = "http://fiware-orion:1026/ngsi-ld/v1/entities/" + id + "?options=keyValues"
 
-    client = httpx.Client()
-    response = client.get(url)
+    try:
+        # Aggiunto timeout di 5 secondi per evitare blocchi infiniti
+        with httpx.Client(timeout=5.0) as client:
+            response = client.get(url)
+    except httpx.TimeoutException:
+        raise HTTPException(status_code=504, detail="Timeout nella connessione a FIWARE Orion")
     
     if response.status_code != 200:
         raise HTTPException(
