@@ -204,6 +204,7 @@ def main():
 			st.subheader("3. Model parameters")
 			if st.button("Train"):
 				try:
+					# Usiamo il nome del servizio "backend" anziché localhost perché ogni container ha un network isolato
 					res = requests.post("http://backend:8000/train", json={"train_size": train_size, "test_size": test_size})
 					if res.status_code == 200:
 						data = res.json()
