@@ -1,15 +1,17 @@
 from pathlib import Path
 import time
 
+import joblib
 import numpy as np
 import pandas as pd
 from sklearn import model_selection
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score, f1_score
 
 
 def get_data_path():
-	# Trova il percorso assoluto della cartella storage indipendentemente dalla working directory
-	base_path = Path(__file__).resolve().parent.parent
+	# Trova il percorso assoluto della cartella storage alla root del progetto
+	base_path = Path(__file__).resolve().parent.parent.parent
 	return base_path / "storage" / "preprocessed_iris.csv"
 
 
@@ -44,4 +46,18 @@ def training(model, test_size, train_size):
 	test_f1 = np.round(f1_score(test_y, y_test_pred, average="weighted"), 3)
 	acc = trained_model.score(test_x, test_y)
 
+	# Salva il modello addestrato nella cartella backend corretta alla root del progetto
+	base_path = Path(__file__).resolve().parent.parent.parent
+	model_path = base_path / "backend" / "finalized_model.pkl"
+	joblib.dump(trained_model, model_path)
+
 	return test_accuracy, test_f1, duration
+
+
+if __name__ == "__main__":
+	# Esecuzione di prova da terminale per generare il file pkl
+	print("Avvio training di default...")
+	clf = RandomForestClassifier(random_state=42)
+	acc, f1, dur = training(clf, test_size=0.2, train_size=0.8)
+	print(f"Training completato! Accuracy: {acc}, F1: {f1}, Durata: {dur}s")
+	print("File 'finalized_model.pkl' salvato con successo in backend/")
