@@ -5,16 +5,16 @@ import httpx
 import numpy as np
 from fastapi import Body, FastAPI, HTTPException
 from fastapi.logger import logger
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 app = FastAPI()
 
-# Creating a class for the attributes input to the ML model.
+# Creating a class for the attributes input to the ML model with range constraints.
 class IrisMetrics(BaseModel):
-	sepal_length : float
-	sepal_width : float
-	petal_length : float
-	petal_width : float
+	sepal_length : float = Field(..., ge=0.0, le=20.0)
+	sepal_width : float = Field(..., ge=0.0, le=20.0)
+	petal_length : float = Field(..., ge=0.0, le=20.0)
+	petal_width : float = Field(..., ge=0.0, le=20.0)
 
 
 # Loading the trained model
