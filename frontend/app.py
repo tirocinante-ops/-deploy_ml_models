@@ -34,7 +34,7 @@ def main():
 	
 	st.title("AI service for Iris flower classification powered by FIWARE")
 	st.header("Iris species prediction 🌸")
-	st.write("This application enables to classify the species of Iris flowers based on their sepal and petal measurements")
+	st.write("This application enables to classify the species of Iris flowers based on their sepal and petal measurements.")
 	
 	activities = ["About this AI application","Data upload and visualisation","Data preprocessing","Modeling", "Prediction"]
 	st.sidebar.title("Navigation")
