@@ -262,6 +262,7 @@ def main():
 			att=get_attributes(url_entities)
 			st.session_state.get_attributes = att
 
+		result = None
 		if 'extract_attributes' in st.session_state:
 			st.button(label='Process actual data')
 			result= st.session_state.extract_attributes
@@ -269,27 +270,30 @@ def main():
 			result = extract_attributes(att)
 			st.write(result)
 		elif st.button(label='Process actual data'):
-			
 			st.write("Extracted test sample")
 			result = extract_attributes(att)
 			st.write(result)
 			st.session_state.extract_attributes = result
 
-		#Prediction 
-		if 'predict' in st.session_state:
-			st.button(label='Predict')
-			response = predict(result)
-			notify_pred(id , response[1:-1])
-			st.success(response[1:-1])
-			if st.button("Notify prediction"):
+		# Controllo di sicurezza prima della predizione
+		if result is None or any(v is None for v in result.values()):
+			st.error("Impossibile procedere: l'entità non esiste nel Context Broker (Entity Not Found) o i dati non sono validi.")
+		else:
+			# Prediction 
+			if 'predict' in st.session_state:
+				st.button(label='Predict')
+				response = predict(result)
 				notify_pred(id , response[1:-1])
-		elif st.button(label='Predict'):
-			response = predict(result)
-			notify_pred(id , response[1:-1])
-			st.session_state.predict = response
-			st.success(response[1:-1])
-			if st.button("Notify prediction"):
+				st.success(response[1:-1])
+				if st.button("Notify prediction"):
+					notify_pred(id , response[1:-1])
+			elif st.button(label='Predict'):
+				response = predict(result)
 				notify_pred(id , response[1:-1])
+				st.session_state.predict = response
+				st.success(response[1:-1])
+				if st.button("Notify prediction"):
+					notify_pred(id , response[1:-1])
 
 
 if __name__ == '__main__':

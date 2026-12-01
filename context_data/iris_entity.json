@@ -1,0 +1,21 @@
+{
+    "id": "urn:ngsi-ld:IrisMetrics:001",
+    "type": "IrisMetrics",
+    "sepal_length": {
+        "type": "Property",
+        "value": 5.1
+    },
+    "sepal_width": {
+        "type": "Property",
+        "value": 3.5
+    },
+    "petal_length": {
+        "type": "Property",
+        "value": 1.4
+    },
+    "petal_width": {
+        "type": "Property",
+        "value": 0.2
+    },
+    "@context": "https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld"
+}
