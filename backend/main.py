@@ -21,8 +21,8 @@ class IrisMetrics(BaseModel):
 with open("./finalized_model.pkl", "rb") as f:
     loaded_model = pickle.load(f)
 
-# Sending a post request to the "/prediction" route with a request body. 
-# The request body contains the key-value pairs of the Iris features
+# Invio di una richiesta POST alla route "/prediction".
+# Il corpo della richiesta contiene le coppie chiave-valore delle caratteristiche dell'Iris
 @app.post('/prediction')
 def get_prediction(data: IrisMetrics):
     received = data.dict()
@@ -87,7 +87,7 @@ def notify_prediction(id:str, species:str):
     return response.json()
 
 
-# homepage route
+# route della pagina principale
 @app.get("/")
 def read_root():
 	return {'message': 'This is the homepage of the API '}
