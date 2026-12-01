@@ -1,9 +1,8 @@
 from pathlib import Path
 import pandas as pd
 import streamlit as st
+import requests
 
-from modeling.models_params import rf_param_selector
-from modeling.training import my_train_test_split, training
 from prediction.input_manager import (extract_attributes, get_attributes,
                                       user_input)
 from prediction.predict import notify_pred, predict
@@ -183,16 +182,11 @@ def main():
 			if (train_size + test_size != 100):
 				st.error("Train and test size sum must be equal to 100")
 
-			train_test_samples = my_train_test_split(test_size=test_size,train_size=train_size)
-
 			if "my_train_test_split" in st.session_state:
-				train_test_samples = st.session_state.my_train_test_split
 				st.success("Dataset splitted!")
 			elif st.button(label="Train-test-split"):
 				with st.spinner("Split loading.."):
-					train_test_samples = my_train_test_split(test_size=test_size,train_size=train_size)
-					st.session_state.my_train_test_split = train_test_samples
-				train_X, test_X, train_Y, test_Y = st.session_state.my_train_test_split
+					st.session_state.my_train_test_split = True
 				st.success("Dataset splitted!")
 
 
@@ -208,10 +202,20 @@ def main():
 
 		with Col1:
 			st.subheader("3. Model parameters")
-			model = rf_param_selector()
 			if st.button("Train"):
-				acc , f1, duration=training(model,test_size,train_size)
-				accuracy = acc
+				try:
+					res = requests.post("http://backend:8000/train", json={"train_size": train_size, "test_size": test_size})
+					if res.status_code == 200:
+						data = res.json()
+						accuracy = data.get("accuracy", "N/A")
+						f1 = data.get("f1", "N/A")
+						duration = data.get("duration", "N/A")
+					else:
+						accuracy = "Error"
+						f1 = "Error"
+				except Exception as e:
+					accuracy = "Backend unavailable"
+					f1 = "Backend unavailable"
 
 
 		with Col2:
@@ -236,7 +240,7 @@ def main():
 			if st.button("Save model"):
 				st.success("model saved")
 
-#******************************* End modeling **********************************
+#******************************* End modeling ******************
 
 
 #****************************** Start prediction *******************************
@@ -248,11 +252,9 @@ def main():
 
 		st.write("Please provide the id of your request to the Context Broker")
 		
-		# Ottieni l'ID dalla funzione user
 		id = user_input(default_id)
 
-		# Read backend address from configuration instead of hard-coding
-		url_entities="http://backend.docker:8000/get_entities/" + id
+		url_entities="http://backend:8000/get_entities/" + id
 			
 		if 'get_attributes' in st.session_state:
 			st.button(label='Get actual Iris flower parameters')
@@ -276,16 +278,13 @@ def main():
 			st.write(result)
 			st.session_state.extract_attributes = result
 
-		# Controllo di sicurezza prima della predizione
 		if result is None or any(v is None for v in result.values()):
 			st.error("Impossibile procedere: l'entità non esiste nel Context Broker (Entity Not Found) o i dati non sono validi.")
 		else:
-			# Prediction 
 			if 'predict' in st.session_state:
 				st.button(label='Predict')
 				response = predict(result)
 				notify_pred(id , response[1:-1])
-				# Display prediction as a clear user-friendly label
 				st.success(response[1:-1])
 				if st.button("Notify prediction"):
 					notify_pred(id , response[1:-1])
