@@ -251,6 +251,7 @@ def main():
 		# Ottieni l'ID dalla funzione user
 		id = user_input(default_id)
 
+		# Read backend address from configuration instead of hard-coding
 		url_entities="http://backend.docker:8000/get_entities/" + id
 			
 		if 'get_attributes' in st.session_state:
