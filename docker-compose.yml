@@ -17,8 +17,6 @@ services:
 
   backend:
     build: backend
-    ports:
-      - 8000:8000
     networks: 
       AIservice: 
         aliases: 
@@ -61,4 +59,3 @@ volumes:
 networks:
   AIservice:
     external: true
-
