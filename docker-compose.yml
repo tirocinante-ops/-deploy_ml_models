@@ -53,6 +53,16 @@ services:
     volumes:
       - mongo_data:/data/db
 
+  ngrok:
+    image: ngrok/ngrok:latest
+    command:
+      - "http"
+      - "backend:8000"
+    environment:
+      - NGROK_AUTHTOKEN=3MuiV9rcqJXDxOg3wNpE2cKiLL8_3AJquq965i4uDLdAdU8pQ
+    networks:
+      - AIservice
+
 volumes:
   mongo_data:
 
