@@ -6,9 +6,19 @@ import httpx
 import numpy as np
 from fastapi import Body, FastAPI, HTTPException
 from fastapi.logger import logger
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 app = FastAPI()
+
+# Configurazione CORS per consentire le richieste dal frontend (es. Streamlit Cloud)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # Creating a class for the attributes input to the ML model with range constraints.
 class IrisMetrics(BaseModel):

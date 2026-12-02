@@ -13,6 +13,9 @@ from visualisation.visualisation import plot, plot_notmissing, show_plot
 #***************************** Start HTML configuration *****************************
 
 st.set_page_config(page_title ="AI service App",initial_sidebar_state="expanded", layout="wide", page_icon="🌸")
+
+# Configurazione dinamica dell'URL del backend (legge da st.secrets su Streamlit Cloud, fallback su docker locale)
+API_URL = st.secrets.get("API_URL", "http://backend:8000")
   
 # change the color of button widget
 Color = st.get_option("theme.secondaryBackgroundColor")
@@ -213,7 +216,7 @@ def main():
 			st.subheader("3. Model parameters")
 			if st.button("Train"):
 				try:
-					res = requests.post("http://backend:8000/train", json={"train_size": train_size, "test_size": test_size})
+					res = requests.post(f"{API_URL}/train", json={"train_size": train_size, "test_size": test_size})
 					if res.status_code == 200:
 						data = res.json()
 						accuracy = data.get("accuracy", "N/A")
@@ -263,7 +266,7 @@ def main():
 		
 		id = user_input(default_id)
 
-		url_entities="http://backend:8000/get_entities/" + id
+		url_entities = f"{API_URL}/get_entities/" + id
 			
 		if 'get_attributes' in st.session_state:
 			st.button(label='Get actual Iris flower parameters')
