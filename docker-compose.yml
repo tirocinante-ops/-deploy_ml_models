@@ -60,6 +60,8 @@ services:
       - "backend:8000"
     environment:
       - NGROK_AUTHTOKEN=3MuiV9rcqJXDxOg3wNpE2cKiLL8_3AJquq965i4uDLdAdU8pQ
+    ports:
+      - "4040:4040"
     networks:
       - AIservice
 

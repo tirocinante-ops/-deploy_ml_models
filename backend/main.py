@@ -1,13 +1,18 @@
 import json
 import os
+import time
 import joblib
 
 import httpx
 import numpy as np
+import pandas as pd
 from fastapi import Body, FastAPI, HTTPException
 from fastapi.logger import logger
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score, f1_score
 
 app = FastAPI()
 
@@ -28,6 +33,11 @@ class IrisMetrics(BaseModel):
 	petal_width : float = Field(..., ge=0.0, le=20.0)
 
 
+class TrainRequest(BaseModel):
+    train_size: int
+    test_size: int
+
+
 # Caricamento del modello addestrato con joblib e percorso assoluto sicuro
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_PATH = os.path.join(BASE_DIR, "finalized_model.pkl")
@@ -35,7 +45,6 @@ MODEL_PATH = os.path.join(BASE_DIR, "finalized_model.pkl")
 loaded_model = joblib.load(MODEL_PATH)
 
 # Invio di una richiesta POST alla route "/prediction".
-# Il corpo della richiesta contiene le coppie chiave-valore delle caratteristiche dell'Iris
 @app.post('/prediction')
 def get_prediction(data: IrisMetrics):
     received = data.dict()
@@ -65,12 +74,46 @@ def subscription(data :dict = Body(...)):
     print(data)
 
 
+@app.post('/train')
+def train_model(data: TrainRequest):
+    start_time = time.time()
+    
+    # Percorso del dataset salvato nel volume condiviso /storage
+    storage_path = "/storage/preprocessed_iris.csv"
+    try:
+        df = pd.read_csv(storage_path)
+    except Exception:
+        # Fallback se il file non è in /storage, prova nella cartella locale
+        df = pd.read_csv("preprocessed_iris.csv")
+        
+    X = df.iloc[:, :-1]
+    y = df.iloc[:, -1]
+    
+    test_size_ratio = data.test_size / 100.0
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=test_size_ratio, random_state=42)
+    
+    model = RandomForestClassifier(random_state=42)
+    model.fit(X_train, y_train)
+    
+    y_pred = model.predict(X_test)
+    
+    acc = accuracy_score(y_test, y_pred)
+    f1 = f1_score(y_test, y_pred, average='weighted')
+    
+    duration = round(time.time() - start_time, 2)
+    
+    return {
+        "accuracy": float(acc),
+        "f1": float(f1),
+        "duration": duration
+    }
+
+
 @app.get("/get_entities/{id}")
 async def get_entities(id: str):
     url = "http://fiware-orion:1026/ngsi-ld/v1/entities/" + id + "?options=keyValues"
 
     try:
-        # Aggiunto timeout di 5 secondi per evitare blocchi infiniti
         with httpx.Client(timeout=5.0) as client:
             response = client.get(url)
     except httpx.TimeoutException:
