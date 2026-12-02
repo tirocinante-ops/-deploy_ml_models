@@ -41,7 +41,7 @@ def main():
 	
 	activities = ["About this AI application","Data upload and visualisation","Data preprocessing","Modeling", "Prediction"]
 	st.sidebar.title("Navigation")
-	choices = st.sidebar.radio("",activities)
+	choices = st.sidebar.radio("Navigation", activities, label_visibility="collapsed")
 
 	sign = False
 	train_X = pd.DataFrame()

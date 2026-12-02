@@ -10,9 +10,17 @@ from sklearn.metrics import accuracy_score, f1_score
 
 
 def get_data_path():
-	# Trova il percorso assoluto della cartella storage alla root del progetto
-	base_path = Path(__file__).resolve().parent.parent.parent
-	return base_path / "storage" / "preprocessed_iris.csv"
+	# Cerca prima nel volume Docker montato in /storage, altrimenti usa il percorso assoluto dalla root
+	storage_dir = Path("/storage")
+	if not storage_dir.exists():
+		storage_dir = Path(__file__).resolve().parent.parent.parent / "storage"
+	
+	# Cerca qualsiasi file CSV preprocessato esistente per evitare problemi con i nomi
+	files = list(storage_dir.glob("preprocessed_*.csv"))
+	if files:
+		return files[0]
+		
+	return storage_dir / "preprocessed_iris.csv"
 
 
 # train test split function: gets input from user selection of test and train size from the UI 
